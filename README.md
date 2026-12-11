@@ -1,6 +1,6 @@
 # Campus Helpdesk Triage (PS-02)
 
-> **Live Demo:** `[Live Demo URL]` · **Repository:** `[GitHub Repo URL]` · **Demo Video:** `[Demo Video URL]`
+> **Live Demo:** `[Live Demo URL]` · **Repository:** https://github.com/aman5206/campus-helpdesk · **Demo Video:** `[Demo Video URL]`
 
 ---
 
@@ -15,6 +15,7 @@ We built **Campus Helpdesk Triage** on top of the preserved `Synapse_Kit2` start
 ## 2. Demo / Try It Out
 
 ### Demo Accounts (JWT + HTTP-Only Cookie + CSRF Authenticated)
+All demo accounts use password `demo123` (configurable via `.env`). Confidential Anonymous Report review uses HOD/Warden PIN `2026`.
 | Role | Account Name | Login ID | Capabilities |
 |---|---|---|---|
 | **Student** | Aman Verma / Sara Khan | `aman`, `sara` | **Role menu (`5` items):** `My Requests`, `Log a message` (with clickable/draggable Campus Map pin), `Campus Map`, `Student Hub`, `Anonymous Report` (submit/track) |
@@ -41,7 +42,7 @@ Auditing the unmodified `Synapse_Kit2` starter (`rules.js`, `ai.js`, `store.js`,
 
 | Feature | How It Works | What Sets It Apart | Technical Details | Impact |
 |---|---|---|---|---|
-| **1. 10-Factor Engine + `Hostel Warden` Category (`1.19 ms/msg`)** | Category dropdown order: `Network, Hostel & Mess, Accounts, Student Office, Labs, Exams, Hostel Warden, Other`; Staff choosing `Hostel Warden` routes directly to `warden` with structured handoff | Safety & Health rules run in plain code BEFORE Gemini; `<0.60` forces `manual_review` except safety/health overrides | `backend/triage.js`, `frontend/js/staff.js` | `100%` joint accuracy, `5/5` P0 recall, `0` urgent under-prioritized |
+| **1. 10-Factor Engine + `Hostel Warden` Category (`0.372 ms/msg`)** | Category dropdown order: `Network, Hostel & Mess, Accounts, Student Office, Labs, Exams, Hostel Warden, Other`; Staff choosing `Hostel Warden` routes directly to `warden` with structured handoff | Safety & Health rules run in plain code BEFORE Gemini; `<0.60` forces `manual_review` except safety/health overrides | `backend/triage.js`, `frontend/js/staff.js` | `100%` joint accuracy, `5/5` P0 recall, `0` urgent under-prioritized |
 | **2. Health-to-Warden Direct Emergency Dispatch (No Approval)** | Any health keyword (`unconscious`, `not breathing`, `vomiting`, `chest pain`, `bleeding`, `seizure`, `behosh`, `saans nahi aa rahi`, etc.) dispatches **simultaneously** to **(a)** Meghna (`Dual-Staff`), **(b)** Medical Team (`Dual-Field`), & **(c)** Hostel Warden (`Dual-Warden`) + P0 Dispatch Log | Overrides low confidence & skips approval queue; shows student `"Help is on the way — Medical + Warden"`; 5m timeout escalates to `Senior + Warden + Admin/HOD` | `emitDualOrDirectNotifications()` + `HEALTH_LIFE_THREATENING_REGEX` | Instant multi-team response on health crises |
 | **3. Offline SVG Campus Map & Student Pin Marking** | Offline `800x500` SVG map (Neelkanth Hostel, Lab Block C, Classroom Blocks A/B, Library, Mess, Exam Cell/Student Office, Admin Block, Lift/Stairs, Main Gate, Sports Ground, Roads, Compass, Zoom `+`/`-`/`Reset`) visible to **ALL** roles | Student clicks/drags pin in intake to auto-fill building & save `(mapX, mapY)` in SQLite; Priority colors (`Red` P0, `Amber` High, `Blue` Med, `Green` Low/Resolved); pulsing `"Your ticket"` highlight for assigned team | `frontend/js/map.js`, `app.js`, `team.js`, `backend/db.js` | Live shared pin visibility across reporter, staff, warden & team |
 | **4. P0 Auto-Escalation & Notification Log** | Unacknowledged P0 (>5m) or High (>15m) sends a 2nd notification to `Senior + Warden + Admin/HOD` | Logs recipient, time, and acknowledgment in SQLite & Audit Trail | `checkAndApplyAutoEscalations()` + `/acknowledge` | Prevents dropped urgent dispatches |
@@ -74,31 +75,71 @@ The deterministic rule engine checks negation guards first (`not urgent`, `no em
 
 ---
 
-## 6. How We Built It & Local Setup
+## 6. Project File Structure & Documentation
 
-- **Backend (`backend/`):** Node.js + Express (`port 3000`), `node:sqlite` (`backend/data/app.db`), `jsonwebtoken`, HTTP-only cookies + CSRF.
-- **Frontend (`frontend/`):** Segmented ES modules (`app.js`, `triage.js`, `staff.js`, `team.js`, `whatif.js`, `benchmark.js`, `map.js`) + `css/style.css` preserving starter colours, English-only UI, served via `npx http-server -p 8000 -c-1`.
-- **`.env.example`:** `PORT=`, `JWT_SECRET=`, `DB_PATH=`, `GEMINI_API_KEY=`, `ADMIN_HOD_PIN=`, `ADMIN_WARDEN_PASSWORD=`, `DEMO_PASSWORD=` (blank values in `.env.example`).
+```text
+campus-helpdesk/
+├── frontend/                   # Segmented client UI (English-only UI, Hinglish input supported)
+│   ├── index.html              # Single-page workspace shell & Log a message dialog
+│   ├── css/style.css           # Preserved starter theme, dark-green/cream palette & map styling
+│   ├── js/
+│   │   ├── app.js              # Auth session, role menus, Student Hub, Anonymous Reports, offline fallback
+│   │   ├── triage.js           # Client 10-factor rule-based triage + English/Hinglish emergency keywords
+│   │   ├── staff.js            # Staff Review, 9-option Category routing, SLA calculator, Confirmation UI
+│   │   ├── team.js             # Receiving Team queue, 5m/15m acknowledge, photo proof, Work Done
+│   │   ├── whatif.js           # Predictive alerts panel & What-If / SLA staffing sliders
+│   │   ├── benchmark.js        # Before/After evaluator across M01-M40
+│   │   └── map.js              # Offline SVG Campus Map (1000x680), click/drag intake pin & Shift Report
+│   └── data/messages.json      # Offline fallback seed messages (M01-M40)
+├── backend/                    # Node.js + Express + SQLite REST API (port 3000)
+│   ├── server.js               # App factory, CORS, health probe & Express router wiring
+│   ├── db.js                   # node:sqlite schema, 18 demo accounts & M01-M40 seeding
+│   ├── triage.js               # Authoritative 6-stage / 10-factor triage, KB match & Gemini backup
+│   ├── legacy.js               # Original starter rules preserved for Before/After comparison
+│   ├── predictive.js           # Rule-based predictive alerts & preventive task generator
+│   ├── benchmark.js            # CLI benchmark runner (`npm run benchmark`)
+│   ├── routes/                 # Modular auth, requests, triage, assign & campus endpoints
+│   └── tests/helpdesk.test.js  # 35 automated Node tests (`npm test`)
+├── docs/
+│   ├── ARCHITECTURE.md         # System design, API map & data flow
+│   ├── EVALUATION.md           # Measured Before/After metrics across M01-M40
+│   ├── GLOSSARY.md             # Domain terms (P0, SLA, cluster, handoff, CSRF)
+│   └── README.md               # Docs overview
+├── .env.example                # Environment variable template (blank values, safe to commit)
+├── CHANGELOG.md                # Version history (v1.0.0 - v1.8.0)
+└── (Preserved starter root files: index.html, ai.js, rules.js, store.js, view.js, desk.js, desk.css, PS.md, IDEAS.md, data/messages.json)
+```
 
-### Setup & Run
-1. `cd backend && npm install`
-2. `cd backend && npm start` (API on `http://localhost:3000`)
-3. `cd frontend && npx http-server -p 8000 -c-1` (UI on `http://127.0.0.1:8000/`)
-4. `cd backend && npm test` (runs 35 automated tests) and `npm run benchmark` (evaluates `M01`–`M40`)
+- **How AI & Architecture Are Documented:** Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/EVALUATION.md`](docs/EVALUATION.md), [`docs/GLOSSARY.md`](docs/GLOSSARY.md), and [`CHANGELOG.md`](CHANGELOG.md). Rule-based safety & category scoring always executes first offline (`0.372 ms/msg` average latency); `GEMINI_API_KEY` is used only as an optional low-confidence fallback when available, never for safety overrides or training.
 
 ---
 
-## 7. Team
+## 7. How We Built It & Local Setup
+
+- **Backend (`backend/`):** Node.js + Express (`port 3000`), `node:sqlite` (`backend/data/app.db`), `jsonwebtoken`, `scrypt` credential verification, HTTP-only cookies + CSRF.
+- **Frontend (`frontend/`):** Segmented ES modules (`app.js`, `triage.js`, `staff.js`, `team.js`, `whatif.js`, `benchmark.js`, `map.js`) + `css/style.css` preserving starter colours, English-only UI, served via `npx http-server -p 8000 -c-1`.
+- **`.env.example`:** `PORT=`, `JWT_SECRET=`, `DB_PATH=`, `GEMINI_API_KEY=`, `ADMIN_HOD_PIN=`, `ADMIN_WARDEN_PASSWORD=`, `DEMO_PASSWORD=` (copy to `.env`; real secrets stay gitignored).
+
+### Setup & Run
+1. `git clone https://github.com/aman5206/campus-helpdesk.git && cd campus-helpdesk`
+2. Optional config: copy `.env.example` to `.env` if overriding defaults (`PORT=3000`, `ADMIN_HOD_PIN=2026`, `DEMO_PASSWORD=demo123`)
+3. `cd backend && npm install && npm start` (API on `http://localhost:3000`)
+4. In a second terminal: `cd frontend && npx http-server -p 8000 -c-1` (UI on `http://127.0.0.1:8000/`)
+5. Verify tests & benchmark: `cd backend && npm test` (`35` automated tests) and `npm run benchmark` (`M01`–`M40` evaluation)
+
+---
+
+## 8. Team
 
 | Member | Role | Contribution |
 |---|---|---|
-| **Aman** | Full-stack + Presentation | SQLite + Cookie/CSRF/JWT backend, 6-stage triage pipeline, direct urgent dispatch & auto-escalation, Predictive System, KB & Similar Tickets, Anonymous Reports (HOD PIN), Student Hub, English-only UI with Hinglish crisis keyword matching, tests, and docs |
+| **Aman** ([`@aman5206`](https://github.com/aman5206)) | Full-stack + Presentation | SQLite + Cookie/CSRF/JWT backend, 6-stage triage pipeline, direct urgent dispatch & auto-escalation, Hostel Warden console, interactive offline SVG Campus Map, Predictive System, KB & Similar Tickets, Anonymous Reports (HOD PIN), Student Hub, English-only UI with Hinglish crisis keyword matching, 35 tests, and docs |
 
 ---
 
-## 8. Judge Q&A
+## 9. Judge Q&A
 
-1. **Why not train an ML classifier on `M01`–`M40`?** — Training on 40 messages would overfit; our deterministic 6-stage rule engine runs offline in `0.202 ms/msg` with `100%` priority accuracy and `0` urgent under-prioritized.
+1. **Why not train an ML classifier on `M01`–`M40`?** — Training on 40 messages would overfit; our deterministic 6-stage rule engine runs offline in `0.372 ms/msg` with `100%` priority accuracy and `0` urgent under-prioritized.
 2. **Do urgent P0 cases wait for staff approval?** — No: P0/High safety cases trigger fixed reviewed replies and direct field alerts immediately (`"Notified directly — no approval needed"`), while `confidence < 0.60` routes to manual review.
 3. **How do you prevent invented phone numbers or hallucinated answers?** — All contact numbers come strictly from `CAMPUS_DIRECTORY` (`lastVerified: 2026-12-01`) and safety/KB replies are fixed, cited templates.
 4. **How is security enforced for Students and Anonymous Reports?** — Students see only their own complaints via JWT/HTTP-only cookie + CSRF checks; Anonymous Reports never store student identity and Admin/HOD view is PIN-gated (`2026`).

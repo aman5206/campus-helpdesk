@@ -2,10 +2,10 @@
 
 ## 1. Stack Overview
 
-- **Frontend:** Segmented ES Modules + HTML5 + CSS3 (`frontend/`), preserving the `Synapse_Kit2` starter palette (`--paper: #f3f1e9`, `--surface: #fffef9`, `--evergreen: #263f34`, `--accent: #88402c`) and served via `npx http-server -p 8000`.
+- **Frontend:** Segmented ES Modules + HTML5 + CSS3 (`frontend/`), preserving the `Synapse_Kit2` starter palette (`--paper: #f3f1e9`, `--surface: #fffef9`, `--evergreen: #263f34`, `--accent: #88402c`) and served via `npx http-server -p 8000 -c-1`.
 - **Backend:** Node.js + Express (`backend/server.js`) on port `3000`.
 - **Database:** Built-in `node:sqlite` (`backend/data/app.db`) storing `requests`, `request_updates`, `audit_logs`, `p0_dispatches`, `team_notifications`, `preventive_tasks`, `dismissed_predictions`, `anonymous_reports`, and `hub_notes`, seeded from `backend/data/messages.json`.
-- **Authentication:** Self-contained JWT (`jsonwebtoken`) issuing role-scoped tokens for `Student`, `Staff`, `Team` (`network`, `facilities`, `accounts`, `student`, `labs`, `exams`, `plumber`, `electrician`, `carpenter`, `mechanic`), `Admin`, and `Teacher`.
+- **Authentication:** Self-contained JWT (`jsonwebtoken`) issuing role-scoped tokens for `Student`, `Staff`, `warden`, `Team` (`network`, `facilities`, `accounts`, `student`, `labs`, `exams`, `plumber`, `electrician`, `carpenter`, `mechanic`, `medical`, `security`), `Admin`, and `Teacher`.
 
 ---
 
@@ -39,7 +39,7 @@ campus-helpdesk/
 │   │   ├── triage.js           # /api/triage/suggest, /benchmark, /whatif
 │   │   ├── assign.js           # /api/assign/:id/review, /updates, /cluster/bulk, /team-status
 │   │   └── campus.js           # /api/campus/anonymous-reports & /api/campus/hub
-│   └── tests/helpdesk.test.js  # 25 automated unit + HTTP integration tests
+│   └── tests/helpdesk.test.js  # 35 automated unit + HTTP integration tests (0.363 ms/msg benchmark)
 └── docs/                       # README.md, EVALUATION.md, ARCHITECTURE.md, GLOSSARY.md
 ```
 

@@ -3,7 +3,16 @@ import jwt from 'jsonwebtoken';
 import { hashSecret, verifySecret } from '../db.js';
 import { getJwtSecret, requireAuth } from './auth.js';
 
-const HOD_PIN_HASH = hashSecret(process.env.ADMIN_HOD_PIN || '2026');
+let cachedPinValue = '';
+let cachedPinHash = '';
+function getHodPinHash() {
+  const currentPin = process.env.ADMIN_HOD_PIN || '2026';
+  if (!cachedPinHash || cachedPinValue !== currentPin) {
+    cachedPinValue = currentPin;
+    cachedPinHash = hashSecret(currentPin);
+  }
+  return cachedPinHash;
+}
 
 const SAMPLE_ATTENDANCE = [
   { subject: 'Computer Networks', code: 'CS-302', attended: 28, total: 32, percentage: 87.5, status: 'Safe' },
@@ -32,7 +41,7 @@ function hasValidHodPin(req) {
     }
   }
   const rawPin = req.headers['x-hod-pin'] || '';
-  return rawPin ? verifySecret(String(rawPin), HOD_PIN_HASH) : false;
+  return rawPin ? verifySecret(String(rawPin), getHodPinHash()) : false;
 }
 
 export function createCampusRouter(db) {
@@ -41,7 +50,7 @@ export function createCampusRouter(db) {
   // Admin / HOD / Warden / Staff unlocks full Anonymous Teacher Reports via PIN (scrypt-verified)
   router.post('/anonymous-reports/unlock', requireAuth(['Admin', 'warden', 'Staff']), (req, res) => {
     const pin = String(req.body?.pin || '').trim();
-    if (!verifySecret(pin, HOD_PIN_HASH)) {
+    if (!verifySecret(pin, getHodPinHash())) {
       return res.status(403).json({ error: 'Invalid Admin / HOD PIN.' });
     }
     const hodToken = jwt.sign({ scope: 'hod_anonymous_reports', by: req.user.id }, getJwtSecret(), { expiresIn: '2h' });

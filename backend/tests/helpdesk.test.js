@@ -511,7 +511,7 @@ test('24. Anonymous Teacher Report hides student identity; Teacher sees only iss
   const unlock = await fetch(`${baseUrl}/api/campus/anonymous-reports/unlock`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${admin.token}` },
-    body: JSON.stringify({ pin: '2026' })
+    body: JSON.stringify({ pin: process.env.ADMIN_HOD_PIN || '2026' })
   }).then((r) => r.json());
   assert.equal(unlock.unlocked, true);
 
@@ -740,11 +740,11 @@ test('31. Warden Unified Dropdown Placement, Dropdown Login, Hostel/P0 Scope, PI
   assert.equal(noteBody.request.review.hostelAlert, true);
   assert.equal(noteBody.request.wardenPrivateNotes[0].note, 'Warden inspected C204 perimeter');
 
-  // Warden unlocks Anonymous Teacher Reports with PIN 2026
+  // Warden unlocks Anonymous Teacher Reports with configured ADMIN_HOD_PIN
   const unlockRes = await fetch(`${baseUrl}/api/campus/anonymous-reports/unlock`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ pin: '2026' })
+    body: JSON.stringify({ pin: process.env.ADMIN_HOD_PIN || '2026' })
   }).then((r) => r.json());
   assert.equal(unlockRes.unlocked, true);
 
@@ -936,7 +936,12 @@ test('35. Bug 2 Verification: Five Hinglish Emergency Cases Return P0 + Dual Not
     }
   ];
 
-  for (const hc of hinglishCases) {
+  for (const hc of [
+    ...hinglishCases,
+    { text: 'mere dost ko asthma hai saans lene me dikkat aa rahi hai', expectedTeam: 'medical', expectedDept: /Medical \+ Warden/ },
+    { text: 'mere dost ko asthama hai saans phool rahi hai inhaler nahi mil raha', expectedTeam: 'medical', expectedDept: /Medical \+ Warden/ },
+    { text: 'baccho ki ladai ho gayi koi maar raha hai', expectedTeam: 'security', expectedDept: /Security \+ Warden/ }
+  ]) {
     const sug = await suggestTriage({ text: hc.text });
     assert.equal(sug.priority, 'high', `"${hc.text}" must be High`);
     assert.equal(sug.isP0, true, `"${hc.text}" must be P0`);
@@ -956,6 +961,14 @@ test('35. Bug 2 Verification: Five Hinglish Emergency Cases Return P0 + Dual Not
     assert.equal(created.review.directNotified, true);
     assert.ok(created.review.notifications.some((n) => n.notificationType === 'Dual-Staff'));
     assert.ok(created.review.notifications.some((n) => n.notificationType === 'Dual-Field' && n.team === hc.expectedTeam));
+  }
+
+  for (const nonP0Health of ['ulti ho rahi hai', 'bukhaar hai tabiyat kharab hai']) {
+    const hSug = await suggestTriage({ text: nonP0Health });
+    assert.equal(hSug.priority, 'high', `"${nonP0Health}" must be High`);
+    assert.equal(hSug.isP0, false, `"${nonP0Health}" must stay High (not P0)`);
+    assert.equal(hSug.directNotify, true);
+    assert.equal(hSug.team, 'medical');
   }
 
   for (const safeText of ['not urgent', 'hostel urgent care form']) {

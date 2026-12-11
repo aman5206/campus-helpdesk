@@ -5,7 +5,13 @@ import { generatePredictiveAlerts } from '../predictive.js';
 import { SLA_HOURS, suggestTriage, TEAMS } from '../triage.js';
 import { requireAuth } from './auth.js';
 
-const SEED_SHIFT_CLOCK_MS = Date.parse('2027-01-12T13:30:00+05:30');
+const DEMO_SHIFT_ANCHOR_TIME = 'T13:30:00+05:30';
+function getReferenceClockMs(isoTimestamp, nowMs) {
+  const parsedMs = Date.parse(isoTimestamp);
+  if (!parsedMs || nowMs >= parsedMs) return nowMs;
+  const datePart = String(isoTimestamp).slice(0, 10);
+  return Date.parse(`${datePart}${DEMO_SHIFT_ANCHOR_TIME}`) || Date.parse(`2026-12-11${DEMO_SHIFT_ANCHOR_TIME}`);
+}
 
 function formatDurationMinutes(totalMinutes) {
   const abs = Math.abs(Math.round(totalMinutes));
@@ -17,7 +23,7 @@ function formatDurationMinutes(totalMinutes) {
 
 export function computeSlaMeta(request, nowMs = Date.now()) {
   const receivedMs = Date.parse(request.receivedAt) || nowMs;
-  const referenceTimeMs = nowMs < receivedMs ? SEED_SHIFT_CLOCK_MS : nowMs;
+  const referenceTimeMs = getReferenceClockMs(request.receivedAt, nowMs);
   const dueMs = Date.parse(request.slaDueAt) || receivedMs + (request.slaHours || 24) * 3600 * 1000;
   const isResolved = request.review.status === 'resolved';
   const remainingMs = dueMs - referenceTimeMs;
@@ -100,7 +106,7 @@ export function checkAndApplyAutoEscalations(db, { targetRequestId = null, simul
 
     const thresholdMinutes = row.is_p0 ? 5 : 15;
     const notifMs = Date.parse(latestNotif.created_at) || nowMs;
-    const referenceMs = nowMs < notifMs ? SEED_SHIFT_CLOCK_MS : nowMs;
+    const referenceMs = getReferenceClockMs(latestNotif.created_at, nowMs);
     const elapsedMinutes =
       simulateElapsedMinutes !== null && Number.isFinite(Number(simulateElapsedMinutes))
         ? Number(simulateElapsedMinutes)

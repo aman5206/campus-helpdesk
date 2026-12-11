@@ -851,12 +851,12 @@ async function renderAnonymousSection() {
       const pinForm = el('form', undefined, 'review-form');
       const pinIn = document.createElement('input');
       pinIn.type = 'password';
-      pinIn.placeholder = 'PIN: 2026';
+      pinIn.placeholder = 'Enter Admin / HOD PIN';
       pinIn.required = true;
       const unlockBtn = el('button', 'Unlock Confidential View', 'primary');
       unlockBtn.type = 'submit';
       const pinErr = el('p', '', 'error');
-      pinForm.append(labeledNode('PIN (2026)', pinIn), unlockBtn, pinErr);
+      pinForm.append(labeledNode('Admin / HOD PIN', pinIn), unlockBtn, pinErr);
       pinForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const unlockRes = await fetchFromAPI('/api/campus/anonymous-reports/unlock', {

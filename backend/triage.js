@@ -153,17 +153,17 @@ const FIXED_SAFETY_REPLIES = {
 
 // Health-to-Warden Emergency Rule (runs BEFORE staff approval; life-threatening -> P0, non-life-threatening -> High)
 export const HEALTH_LIFE_THREATENING_REGEX =
-  /\b(?:unconscious|not breathing|can't breathe|cannot breathe|breathless|choking|chest pain|heart attack|stroke|seizure|epileptic fit|having a fit|seizure fit|convulsion|paralysis|bleeding heavily|bleeding|blood loss|spurting blood|collapsed|head injury|snake bite|throat swelling|poisoning|food poisoning|mess water illness|saans nahi aa rahi|saans ruk rahi|gala ghut raha|behosh ho gaya|behosh|hosh nahi aa raha|gir gaya aur uth nahi raha|seene me dard|dil me tez dard|haath[- ]pair kaam nahi kar rahe|ek side sunn ho gayi|mirgi ka daura|jhatke aa rahe|bol nahi pa raha|munh tedha ho gaya|khoon beh raha hai|khoon beh raha|khoon ki ulti|sar phat gaya|sar se khoon|haddi bahar aa gayi|jal gaya|accident ho gaya|saanp ne kaat liya|saans phool rahi|chehra sooj gaya|zeher kha liya|dawai zyada kha li|sab bimar ho rahe|mess ka khana kha ke ulti|mess ka paani.*vomiting|do log ko vomiting)\b/i;
+  /\b(?:unconscious|not breathing|can't breathe|cannot breathe|breathless|choking|chest pain|heart attack|stroke|seizure|epileptic fit|having a fit|seizure fit|convulsion|paralysis|bleeding heavily|bleeding|blood loss|spurting blood|collapsed|head injury|snake bite|throat swelling|poisoning|food poisoning|mess water illness|asthma attack|asthma|asthama|damma|saans nahi aa rahi|saans ruk rahi|gala ghut raha|saans lene me dikkat|saans lene me takleef|saans phool rahi hai|saans phool raha hai|saans phool rahi|inhaler nahi mil raha|behosh ho gaya|behosh|hosh nahi aa raha|gir gaya aur uth nahi raha|seene me dard|dil me tez dard|haath[- ]pair kaam nahi kar rahe|ek side sunn ho gayi|mirgi ka daura|jhatke aa rahe|bol nahi pa raha|munh tedha ho gaya|khoon beh raha hai|khoon beh raha|khoon ki ulti|sar phat gaya|sar se khoon|haddi bahar aa gayi|jal gaya|accident ho gaya|saanp ne kaat liya|chehra sooj gaya|zeher kha liya|dawai zyada kha li|sab bimar ho rahe|mess ka khana kha ke ulti|mess ka paani.*vomiting|do log ko vomiting)\b/i;
 
 export const HEALTH_GENERAL_REGEX =
-  /\b(?:vomiting|vomit|fainted|blood|broken bone|fracture|haath\s*(?:\/|aur)?\s*pair toot gaya|haath toot gaya|pair toot gaya|fever severe|diarrhoea severe|dog bite|kutte ne kaat liya|allergic|allergic reaction|stomach pain severe|dizziness severe|ulti ho rahi hai|ulti ruk nahi rahi|bimar)\b/i;
+  /\b(?:vomiting|vomit|fainted|blood|broken bone|fracture|haath\s*(?:\/|aur)?\s*pair toot gaya|haath toot gaya|pair toot gaya|fever severe|diarrhoea severe|dog bite|kutte ne kaat liya|allergic|allergic reaction|stomach pain severe|dizziness severe|ulti ho rahi hai|ulti ruk nahi rahi|bimar|bukhaar hai|tabiyat kharab hai|pet me dard hai|sir me dard hai|chakkar aa raha hai|dast lag gaye|khansi aa rahi hai|kamzori lag rahi hai)\b/i;
 
 // Complete 8-Group Emergency Keyword List (English + full Hinglish + spelling variants)
 export const EMERGENCY_KEYWORD_GROUPS = [
   {
     safetyKey: 'medical',
     label: 'Breathing / Heart / Unconscious emergency',
-    regex: /\b(?:unconscious|fainted|collapsed|not breathing|can't breathe|cannot breathe|breathless|choking|chest pain|heart attack|stroke|seizure|epileptic fit|having a fit|seizure fit|convulsion|paralysis|hemiplegia|numb one side|face drooping|slurred speech|blackout|fever severe|diarrhoea severe|stomach pain severe|dizziness severe|saans nahi aa rahi|saans ruk rahi hai|saans ruk rahi|gala ghut raha hai|gala ghut raha|behosh ho gaya|behosh|hosh nahi aa raha|gir gaya aur uth nahi raha|seene me dard|dil me tez dard|haath[- ]pair kaam nahi kar rahe|ek side sunn ho gayi|mirgi ka daura|jhatke aa rahe hain|jhatke aa rahe|bol nahi pa raha|munh tedha ho gaya)\b/i
+    regex: /\b(?:unconscious|fainted|collapsed|not breathing|can't breathe|cannot breathe|breathless|choking|chest pain|heart attack|stroke|seizure|epileptic fit|having a fit|seizure fit|convulsion|paralysis|hemiplegia|numb one side|face drooping|slurred speech|blackout|fever severe|diarrhoea severe|stomach pain severe|dizziness severe|asthma attack|asthma|asthama|damma|saans lene me dikkat|saans lene me takleef|saans phool rahi hai|saans phool raha hai|inhaler nahi mil raha|saans nahi aa rahi|saans ruk rahi hai|saans ruk rahi|gala ghut raha hai|gala ghut raha|behosh ho gaya|behosh|hosh nahi aa raha|gir gaya aur uth nahi raha|seene me dard|dil me tez dard|haath[- ]pair kaam nahi kar rahe|ek side sunn ho gayi|mirgi ka daura|jhatke aa rahe hain|jhatke aa rahe|bol nahi pa raha|munh tedha ho gaya)\b/i
   },
   {
     safetyKey: 'injury',
@@ -193,7 +193,7 @@ export const EMERGENCY_KEYWORD_GROUPS = [
   {
     safetyKey: 'security',
     label: 'Security / violence / weapon / bomb threat',
-    regex: /\b(?:intruder|armed|weapon|knife|gunshot|attack|assault|threat|harassment serious|stalking|bomb ki dhamki mili hai|bomb ki dhamki|bomb|suspicious package|hostage|breaking in|koi peeche pad gaya hai|koi peeche pad gaya|koi maar raha hai|koi maar raha|hathiyaar leke ghum raha hai|hathiyaar|chaku dikha raha hai|chaku|suspicious bag pada hai|suspicious bag|called security|security has been called)\b/i
+    regex: /\b(?:intruder|armed|weapon|knife|gunshot|attack|assault|threat|harassment serious|stalking|bomb ki dhamki mili hai|bomb ki dhamki|bomb|suspicious package|hostage|breaking in|koi peeche pad gaya hai|koi peeche pad gaya|koi maar raha hai|koi maar raha|hathiyaar leke ghum raha hai|hathiyaar|chaku dikha raha hai|chaku|suspicious bag pada hai|suspicious bag|called security|security has been called|ladai ho gayi|fight ho gayi|maar peet ho rahi hai|bacche lad rahe hain|ladai ho rahi hai|jhagda ho gaya)\b/i
   },
   {
     safetyKey: 'flooding',
@@ -211,7 +211,9 @@ const STRONG_SIGNAL_BOOST_WORDS = [
   'trapped', 'sparking', 'fire', 'bleeding', 'unconscious', 'gas leak',
   'heart attack', 'bomb', 'intruder', 'vomiting', 'poisoning', 'fas gaya',
   'behosh', 'aag lag gayi', 'saans nahi', 'saans ghut', 'seene me dard',
-  'khoon beh raha', 'socket se spark', 'taar se chingaari', 'ulti ho rahi hai'
+  'khoon beh raha', 'socket se spark', 'taar se chingaari', 'ulti ho rahi hai',
+  'asthma', 'asthama', 'damma', 'saans lene me', 'saans phool', 'ladai ho gayi',
+  'fight ho gayi', 'maar peet', 'jhagda ho gaya'
 ];
 
 const NEGATION_AND_SAFE_TOPIC_FIRST = [
@@ -257,7 +259,7 @@ const SPECIALIST_TEAM_RULES = [
   },
   {
     team: 'medical',
-    regex: /\b(?:vomiting|vomit|food poison|mess water illness|unconscious|fainted|collapsed|not breathing|can't breathe|cannot breathe|choking|chest pain|heart attack|stroke|seizure|bleeding|blood loss|blood|head injury|broken bone|fracture|haath\s*(?:\/|aur)?\s*pair toot gaya|fever severe|diarrhoea severe|poisoning|snake bite|dog bite|allergic|throat swelling|stomach pain severe|dizziness severe|sick|bimar|ulti ho rahi hai|ulti|saans nahi|saans ruk|gala ghut|behosh|hosh nahi|khoon|seene me dard|dil me tez dard|mirgi|jhatke|sar phat|zeher)\b/i,
+    regex: /\b(?:vomiting|vomit|food poison|mess water illness|unconscious|fainted|collapsed|not breathing|can't breathe|cannot breathe|choking|chest pain|heart attack|stroke|seizure|bleeding|blood loss|blood|head injury|broken bone|fracture|haath\s*(?:\/|aur)?\s*pair toot gaya|fever severe|diarrhoea severe|poisoning|snake bite|dog bite|allergic|throat swelling|stomach pain severe|dizziness severe|sick|bimar|ulti ho rahi hai|ulti|saans nahi|saans ruk|gala ghut|behosh|hosh nahi|khoon|seene me dard|dil me tez dard|mirgi|jhatke|sar phat|zeher|asthma attack|asthma|asthama|damma|saans lene me|saans phool|inhaler|bukhaar hai|tabiyat kharab hai|pet me dard hai|sir me dard hai|chakkar aa raha hai|dast lag gaye|khansi aa rahi hai|kamzori lag rahi hai)\b/i,
     departmentLabel: 'Medical + Warden',
     fieldPerson: 'Dr. Ananya Rao (Medical Team) & Hostel Warden',
     etaMinutes: 4,
@@ -266,12 +268,12 @@ const SPECIALIST_TEAM_RULES = [
   },
   {
     team: 'security',
-    regex: /\bintruder\b|\barmed\b|\bweapon\b|\bknife\b|\bgunshot\b|\battack\b|\bassault\b|\bbomb\b|\bsuspicious package\b|\bsuspicious bag\b|\bhostage\b|\bbreaking in\b|\bkoi maar raha\b|\bpeeche pad gaya\b|\bchaku\b|\bhathiyaar\b/i,
+    regex: /\bintruder\b|\barmed\b|\bweapon\b|\bknife\b|\bgunshot\b|\battack\b|\bassault\b|\bbomb\b|\bsuspicious package\b|\bsuspicious bag\b|\bhostage\b|\bbreaking in\b|\bkoi maar raha\b|\bpeeche pad gaya\b|\bchaku\b|\bhathiyaar\b|\bladai ho gayi\b|\bfight ho gayi\b|\bmaar peet ho rahi hai\b|\bbacche lad rahe hain\b|\bladai ho rahi hai\b|\bjhagda ho gaya\b/i,
     departmentLabel: 'Security + Warden',
     fieldPerson: 'Vikram Singh (Security Team) & Hostel Warden',
     etaMinutes: 3,
     notifyWardenDirect: true,
-    reason: 'Security / violence / bomb threat routed directly to Security + Warden'
+    reason: 'Security / violence / fight / bomb threat routed directly to Security + Warden'
   },
   {
     team: 'electrician',
@@ -580,7 +582,7 @@ export function buildStructuredHandoff({ category, team, priority, isP0, entitie
 
   if (/\bgas leak\b|\bgas smell\b|\bgas ki smell\b/i.test(lower)) {
     action = 'Evacuate floor, shut off main gas valve, ventilate rooms, and prohibit open flames/switches';
-  } else if (/\bintruder\b|\barmed\b|\bweapon\b|\bknife\b|\bgunshot\b|\bbomb\b|\bhostage\b|\bkoi maar raha\b|\bpeeche pad gaya\b/i.test(lower)) {
+  } else if (/\bintruder\b|\barmed\b|\bweapon\b|\bknife\b|\bgunshot\b|\bbomb\b|\bhostage\b|\bkoi maar raha\b|\bpeeche pad gaya\b|\bladai ho gayi\b|\bfight ho gayi\b|\bmaar peet|\bbacche lad rahe|\bladai ho rahi|\bjhagda ho gaya\b/i.test(lower)) {
     action = 'Dispatch Campus Security & Hostel Warden immediately, secure perimeter, and verify student safety';
   } else if (/\bfire alarm\b|\bfire\b|\bburnt\b|\bsmoke\b|\baag lag gayi\b/i.test(lower) && !/\bsparking\b|\bsocket\b/i.test(lower)) {
     action = 'Evacuate lab perimeter, coordinate Security + Facilities sweep, isolate power, and inspect fire sensor';
@@ -588,7 +590,7 @@ export function buildStructuredHandoff({ category, team, priority, isP0, entitie
     action = 'Dispatch Electrician + Chief Warden immediately for lift power/interlock rescue and passenger safety';
   } else if (team === 'electrician' || /\bsparking\b|\bsocket\b|\bshort circuit\b|\bcurrent lag gaya\b/i.test(lower)) {
     action = 'Cut branch breaker immediately, inspect damaged socket/wiring, clear students until certified safe';
-  } else if (/\bunconscious\b|\bbleeding\b|\bchest pain\b|\bheart attack\b|\bseizure\b|\bbehosh\b|\bkhoon\b|\bvomiting\b|\bmess ka paani\b|\bpoisoning\b/i.test(lower)) {
+  } else if (/\bunconscious\b|\bbleeding\b|\bchest pain\b|\bheart attack\b|\bseizure\b|\bbehosh\b|\bkhoon\b|\bvomiting\b|\bmess ka paani\b|\bpoisoning\b|\basthma|\basthama\b|\bdamma\b|\bsaans lene me|\bsaans phool|\binhaler|\bbukhaar\b|\btabiyat kharab|\bpet me dard|\bsir me dard|\bchakkar|\bdast lag|\bkhansi|\bkamzori/i.test(lower)) {
     action = 'Dispatch Medical Officer & Chief Warden with first-aid/ambulance kit immediately and treat affected student(s)';
   } else if (team === 'plumber' || /\bleak/i.test(lower)) {
     action = 'Shut off local isolation valve, repair leaking pipe/tap joint, and test pressure';

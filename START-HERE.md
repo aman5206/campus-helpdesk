@@ -1,5 +1,7 @@
 # Start here
 
+> **Important Note:** Root files are the preserved `Synapse_Kit2` starter. Real app is in `frontend/` + `backend/` — run frontend on port `8000`, backend on port `3000`.
+
 Read [the problem statement](PS.md) first. You can use this starter, reuse parts of it, or build from scratch.
 
 To run the starter, use Python 3 in this folder:

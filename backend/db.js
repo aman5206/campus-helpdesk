@@ -294,7 +294,7 @@ function seedAnonymousAndHub(db) {
     'Students requested written rubric breakdown before viva assessments in Lab C105.',
     'Under HOD Review',
     'HOD requested rubric PDF upload before Friday lab.',
-    '2027-01-12',
+    '2026-12-11',
     now,
     now
   );
@@ -306,7 +306,7 @@ function seedAnonymousAndHub(db) {
     'Uploading lecture slides prior to class helps students follow derivations.',
     'Action Taken',
     'Faculty agreed to post notes 24h prior in Student Hub.',
-    '2027-01-11',
+    '2026-12-10',
     now,
     now
   );

@@ -7,9 +7,27 @@ export function getJwtSecret() {
   return process.env.JWT_SECRET || 'campus-helpdesk-local-demo-jwt-secret';
 }
 
-// Pre-hashed demo credential verifiers (scrypt) — password is demo123 for all demo accounts
-const DEMO_PASS_HASH = hashSecret(process.env.DEMO_PASSWORD || 'demo123');
-const WARDEN_PASS_HASH = hashSecret(process.env.ADMIN_WARDEN_PASSWORD || 'demo123');
+// Lazy-cached scrypt verifiers so dotenv overrides from .env always apply
+let cachedDemoPass = '';
+let cachedDemoHash = '';
+let cachedWardenPass = '';
+let cachedWardenHash = '';
+function getPassHash(isWarden) {
+  if (isWarden) {
+    const p = process.env.ADMIN_WARDEN_PASSWORD || 'demo123';
+    if (!cachedWardenHash || cachedWardenPass !== p) {
+      cachedWardenPass = p;
+      cachedWardenHash = hashSecret(p);
+    }
+    return cachedWardenHash;
+  }
+  const p = process.env.DEMO_PASSWORD || 'demo123';
+  if (!cachedDemoHash || cachedDemoPass !== p) {
+    cachedDemoPass = p;
+    cachedDemoHash = hashSecret(p);
+  }
+  return cachedDemoHash;
+}
 
 export function signUserToken(user, csrfToken = crypto.randomBytes(16).toString('hex')) {
   return jwt.sign(
@@ -87,8 +105,7 @@ export function createAuthRouter() {
       return res.status(401).json({ error: 'Unknown demo account selected.' });
     }
     if (password !== undefined && password !== '') {
-      const targetHash = account.role === 'warden' ? WARDEN_PASS_HASH : DEMO_PASS_HASH;
-      if (!verifySecret(password, targetHash)) {
+      if (!verifySecret(password, getPassHash(account.role === 'warden'))) {
         return res.status(401).json({ error: 'Invalid credentials.' });
       }
     }

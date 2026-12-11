@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Helpdesk Triage</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js?v=1.8.0"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+
+  <section id="signin" class="signin" aria-labelledby="signin-title">
+    <div class="signin-story">
+      <div class="brand"><span aria-hidden="true">CH</span> Campus Helpdesk</div>
+      <div>
+        <h1 id="signin-title">Student Services Helpdesk</h1>
+        <p>Students can report problems with hostels, labs, fees, exams, and campus Wi-Fi. Duty staff review AI triage drafts and route verified handoffs to campus receiving teams.</p>
+      </div>
+      <p class="local-label">JWT-authenticated workspace · M01-M40 seeded · Offline fallback ready</p>
+    </div>
+    <form id="signin-form" class="signin-form">
+      <h2>Choose a demo account</h2>
+      <label>Account
+        <select name="account" id="account-picker"></select>
+      </label>
+      <p class="muted" style="font-size:0.83rem;">Includes Students (Aman, Sara), Duty Staff (Meghna), Hostel Warden, and one login per Receiving Team.</p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <div id="workspace" class="shell" hidden>
+    <aside class="rail">
+      <div class="brand"><span aria-hidden="true">CH</span> Campus Helpdesk</div>
+      <nav aria-label="Workspace">
+        <button id="nav-requests" type="button" aria-current="page">Requests</button>
+        <button id="nav-staff-review" type="button" hidden>Staff Review</button>
+        <button id="nav-intake" type="button">Log a message</button>
+        <button id="nav-whatif" type="button">What-If Lab</button>
+        <button id="nav-benchmark" type="button">Benchmark (M01-M40)</button>
+        <button id="nav-map" type="button">Campus Map</button>
+        <button id="nav-shift" type="button">Shift Report</button>
+        <button id="nav-anonymous" type="button">Anonymous Report</button>
+        <button id="nav-hub" type="button">Student Hub</button>
+      </nav>
+      <div class="session">
+        <div>
+          <strong id="account-name"></strong>
+          <small id="account-role"></small>
+        </div>
+        <button id="signout" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header class="page-head">
+        <div>
+          <h1 id="page-title">Requests</h1>
+          <p id="page-description"></p>
+        </div>
+        <div class="head-actions">
+          <button id="simulate-offline-toggle" type="button" class="toggle-btn" hidden>Simulate AI Offline: OFF</button>
+          <button id="new-request" type="button" class="primary" hidden>Log a message</button>
+        </div>
+      </header>
+
+      <p id="notice" class="notice" role="status"></p>
+
+      <!-- View 1: Requests (Student / Staff / Receiving Team) -->
+      <section id="view-requests">
+        <div id="staff-summary-strip" class="summary-strip" hidden></div>
+
+        <section id="p0-banner" class="p0-banner" hidden></section>
+
+        <section id="team-notifications" class="cluster-strip" hidden></section>
+
+        <section id="predictive-panel" class="cluster-strip" hidden></section>
+
+        <section id="cluster-strip" class="cluster-strip" hidden></section>
+
+        <section class="filters" aria-label="Filter requests">
+          <label>Search <input id="query" type="search" placeholder="Request ID, room, message or sender"></label>
+          <label>Status <select id="status-filter"></select></label>
+          <label id="priority-field">Priority <select id="priority-filter"></select></label>
+        </section>
+
+        <div class="desk-grid">
+          <section class="requests" aria-label="Requests">
+            <p id="request-count" class="count"></p>
+            <div id="request-list" class="request-list"></div>
+          </section>
+          <article id="ticket" class="ticket" aria-label="Selected request"></article>
+        </div>
+      </section>
+
+      <!-- View 2: What-If / SLA and Staffing Scenario Lab -->
+      <section id="view-whatif" hidden></section>
+
+      <!-- View 3: Before/After Benchmark on M01-M40 -->
+      <section id="view-benchmark" hidden></section>
+
+      <!-- View 4: Campus Hotspot SVG Map & Analytics -->
+      <section id="view-map" hidden></section>
+
+      <!-- View 5: End-of-Shift Handoff Report -->
+      <section id="view-shift" hidden></section>
+
+      <!-- View 6: Anonymous Teacher Report -->
+      <section id="view-anonymous" hidden></section>
+
+      <!-- View 7: Student Hub (Separate Academic Section) -->
+      <section id="view-hub" hidden></section>
+
+      <footer class="backend-footer">
+        <span id="backend-status" class="status-dot status-offline">Backend: Offline — using local data</span>
+        <span class="muted">PS-02 Campus Helpdesk Triage · Evidence-first routing &amp; SLA audit</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="intake" aria-labelledby="intake-title">
+    <form id="intake-form">
+      <div class="dialog-head">
+        <h2 id="intake-title">Log a message</h2>
+        <button type="button" id="close-intake" aria-label="Close">×</button>
+      </div>
+      <label id="reporter-field">Student name <input name="reporter" maxlength="80"></label>
+      <label>Subject <input name="subject" id="intake-subject" maxlength="100" placeholder="e.g. Wi-Fi down in room 204" required></label>
+      <label>Where did this happen? <input name="location" id="intake-location" maxlength="120" placeholder="Click map below or type building / room"></label>
+      <div class="map-picker-wrap">
+        <div class="assistant-head">
+          <strong>Mark location on map</strong>
+          <button type="button" id="intake-pin-reset">Clear pin</button>
+        </div>
+        <div id="intake-map-picker"></div>
+      </div>
+      <label>What happened? <textarea name="message" id="intake-message" rows="4" maxlength="2400" required></textarea></label>
+      <div class="cluster-actions">
+        <button type="button" id="voice-input-btn">Speak Issue (Voice — Editable)</button>
+        <span id="voice-status" class="muted" style="font-size:0.8rem;"></span>
+      </div>
+      <div id="kb-suggest-box" class="me-too-box" hidden></div>
+      <div id="me-too-matches" class="me-too-box" hidden></div>
+      <label>Attach photo (optional, max 1 MB) <input type="file" id="intake-photo" accept="image/*"></label>
+      <p id="intake-error" class="error" role="alert"></p>
+      <div class="button-row"><button class="primary" id="submit-intake" type="submit">Submit request</button></div>
+    </form>
+  </dialog>
+
+  <noscript>This workspace needs JavaScript enabled.</noscript>
+</body>
+</html>

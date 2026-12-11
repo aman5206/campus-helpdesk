@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.8.2 — 2026-12-11
+### Added
+- **Shift Report Download / Print Button (Meghna / Admin Only):** Restricted Shift Report Download / Print controls (`Download / Print Report`, `Download JSON`, `Download CSV`) in `frontend/js/map.js` and `frontend/js/app.js` strictly to Duty Staff (`Meghna Rao`) and `Admin / HOD`, reused existing Shift Report summary/P0/cluster/follow-up data, and added dedicated `@media print` styling in `frontend/css/style.css`.
+
 ## v1.8.1 — 2026-12-11
 ### Added & Fixed
 - Added asthma / fight Hinglish triggers (`asthma`, `asthama`, `damma`, `saans lene me dikkat`, `saans phool rahi hai`, `saans phool raha hai`, `inhaler nahi mil raha`, `asthma attack`, `saans lene me takleef` -> P0 Medical + Warden; `bukhaar hai`, `tabiyat kharab hai`, `pet me dard hai`, `sir me dard hai`, `chakkar aa raha hai`, `dast lag gaye`, `khansi aa rahi hai`, `kamzori lag rahi hai` -> High Medical + Warden; `ladai ho gayi`, `fight ho gayi`, `maar peet ho rahi hai`, `bacche lad rahe hain`, `ladai ho rahi hai`, `jhagda ho gaya` -> P0 Security + Warden), fixed docs numbers to `35/35` tests and `0.363 ms/msg` (`100%` category, `100%` priority, `100%` joint, `5/5` P0 recall), removed demo PIN from `README.md`, fixed `2027` date in `frontend/js/triage.js`, `backend/routes/requests.js`, and `backend/db.js`, fixed `M17` wording, unified map size wording to `1000x680`, and added starter-vs-app guidance at the top of `README.md` and `START-HERE.md`.

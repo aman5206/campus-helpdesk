@@ -1,7 +1,7 @@
 # Campus Helpdesk Triage (PS-02)
 
 > **Important Note:** Root files are the preserved `Synapse_Kit2` starter. Real app is in `frontend/` + `backend/` — run frontend on port `8000`, backend on port `3000`.
-> **Repository:** https://github.com/aman5206/campus-helpdesk · **Latest (`v1.8.1`):** Added asthma / fight Hinglish triggers, fixed docs numbers to 35/35 and 0.363 ms, removed demo PIN from README, fixed 2027 date, fixed M17 wording.
+> **Repository:** https://github.com/aman5206/campus-helpdesk · **Latest (`v1.8.2`):** Added Shift Report Download / Print button (Meghna/Admin only) with clean print layout reusing existing Shift Report data.
 
 ---
 

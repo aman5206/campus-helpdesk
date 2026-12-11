@@ -326,9 +326,9 @@ export function renderMapAndAnalytics({ container, requests, clusters, mapPins =
   container.append(outer);
 }
 
-export function renderShiftReport({ container, requests, clusters }) {
+export function renderShiftReport({ container, requests, clusters, userRole = '' }) {
   container.replaceChildren();
-  const card = el('section', undefined, 'panel-card');
+  const card = el('section', undefined, 'panel-card shift-report-card');
   const p0Total = requests.filter((r) => r.review.isP0);
   const unresolvedP0 = p0Total.filter((r) => r.review.status !== 'resolved');
   const resolvedList = requests.filter((r) => r.review.status === 'resolved');
@@ -336,9 +336,10 @@ export function renderShiftReport({ container, requests, clusters }) {
   const breachedList = requests.filter((r) => r.sla?.breached);
   const repeatWarnings = clusters.filter((c) => !c.allResolved);
   const pendingFollowups = requests.filter((r) => r.review.status !== 'resolved' && (!r.review.updates || r.review.updates.length === 0));
+  const generatedIso = new Date().toISOString();
 
   const payload = {
-    generatedAt: new Date().toISOString(),
+    generatedAt: generatedIso,
     totalP0: p0Total.length,
     resolvedCount: resolvedList.length,
     pendingCount: pendingList.length,
@@ -350,36 +351,44 @@ export function renderShiftReport({ container, requests, clusters }) {
     pendingFollowups: pendingFollowups.slice(0, 15).map((r) => ({ id: r.id, sender: r.sender, subject: r.subject, priority: r.review.priority }))
   };
 
-  const actions = el('div', undefined, 'cluster-actions no-print');
-  const printBtn = el('button', 'Print Shift Report', 'primary');
-  printBtn.type = 'button';
-  printBtn.addEventListener('click', () => window.print());
-
-  const jsonBtn = el('button', 'JSON');
-  jsonBtn.type = 'button';
-  jsonBtn.addEventListener('click', () => downloadBlob('shift-handoff-report.json', JSON.stringify(payload, null, 2), 'application/json'));
-
-  const csvBtn = el('button', 'CSV');
-  csvBtn.type = 'button';
-  csvBtn.addEventListener('click', () => {
-    const lines = ['id,priority,isP0,status,zone,room,team,subject'];
-    for (const r of requests) {
-      lines.push([r.id, r.review.priority, r.review.isP0, r.review.status, r.zone, r.roomOrAsset, r.review.team, `"${r.subject.replace(/"/g, '""')}"`].join(','));
-    }
-    downloadBlob('shift-handoff-report.csv', lines.join('\n'), 'text/csv');
-  });
-
-  actions.append(printBtn, jsonBtn, csvBtn);
-
   card.append(
     el('h2', 'End-of-Shift & Daily Handoff Report'),
+    el('p', `Generated: ${generatedIso.replace('T', ' ').slice(0, 16)} UTC`, 'row-meta print-only-meta'),
     el(
       'p',
       `P0: ${p0Total.length} · Resolved: ${resolvedList.length} · Pending: ${pendingList.length} · SLA Breached: ${breachedList.length}`,
       'muted'
-    ),
-    actions
+    )
   );
+
+  // Download / Print controls restricted strictly to Duty Staff (Meghna) and Admin / HOD
+  const canDownloadOrPrint = userRole === 'Staff' || userRole === 'Admin';
+  if (canDownloadOrPrint) {
+    const actions = el('div', undefined, 'cluster-actions no-print');
+    const printBtn = el('button', 'Download / Print Report', 'primary');
+    printBtn.id = 'shift-print-btn';
+    printBtn.type = 'button';
+    printBtn.addEventListener('click', () => window.print());
+
+    const jsonBtn = el('button', 'Download JSON');
+    jsonBtn.id = 'shift-json-btn';
+    jsonBtn.type = 'button';
+    jsonBtn.addEventListener('click', () => downloadBlob('shift-handoff-report.json', JSON.stringify(payload, null, 2), 'application/json'));
+
+    const csvBtn = el('button', 'Download CSV');
+    csvBtn.id = 'shift-csv-btn';
+    csvBtn.type = 'button';
+    csvBtn.addEventListener('click', () => {
+      const lines = ['id,priority,isP0,status,zone,room,team,subject'];
+      for (const r of requests) {
+        lines.push([r.id, r.review.priority, r.review.isP0, r.review.status, r.zone, r.roomOrAsset, r.review.team, `"${r.subject.replace(/"/g, '""')}"`].join(','));
+      }
+      downloadBlob('shift-handoff-report.csv', lines.join('\n'), 'text/csv');
+    });
+
+    actions.append(printBtn, jsonBtn, csvBtn);
+    card.append(actions);
+  }
 
   const p0Sec = el('div', undefined, 'request-body');
   p0Sec.append(el('h3', `Unresolved P0 Emergencies (${unresolvedP0.length})`));

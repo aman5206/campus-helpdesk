@@ -537,7 +537,8 @@ async function renderActiveView() {
     renderShiftReport({
       container: ui.viewShift,
       requests: state.requests,
-      clusters: state.clusters
+      clusters: state.clusters,
+      userRole: state.user?.role || ''
     });
   } else if (state.activeTab === 'anonymous') {
     await renderAnonymousSection();
